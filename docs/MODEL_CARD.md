@@ -57,3 +57,7 @@ The public repository includes a 360-configuration grid of precomputed predictio
 The dataset is historical and not representative of every market segment. There is no time series of listing transactions, so changes in market prices since 2023 cannot be estimated. State-level evaluation is not a Melbourne-specific validation. A production system would need a legitimately licensed up-to-date feed, verified outcomes, finer geographic identifiers, condition and vehicle history, and a future-period test set. Calibrate on new independent records and validate each price tier before any production use.
 
 The complete numeric report is at [reports/model_report.json](../reports/model_report.json).
+
+## V2 experimental research (not deployed)
+
+See [V2 methodology](V2.md) for the affordable-vehicle experiment. The public scenarios continue to use the originally evaluated estimator. The experimental model reduces budget-slice MAE on the reused test partition, but worsens overall MAE slightly, has lower than target budget coverage, and has not been independently confirmed. Recent AADA/AutoGrab market aggregates are separately displayed and not used as price-labelled training observations.

@@ -1,0 +1,12 @@
+{
+  "as_of": "2026-12-31",
+  "source": "Australian Automotive Dealer Association (AADA) and AutoGrab, Automotive Insights Report media releases",
+  "scope": "Published national aggregate used-vehicle sales; not AutoIntel asking-price listings or training observations.",
+  "months": [
+    {"month": "2026-09", "sales": 258127, "published": "2026-10-13", "url": "https://www.aada.asn.au/what-australians-want-in-the-used-vehicle-market/"},
+    {"month": "2026-10", "sales": 261166, "published": "2026-11-10", "url": "https://www.aada.asn.au/press_release/new-car-market-pressures-spill-over-into-used-market/"},
+    {"month": "2026-11", "sales": 247083, "published": "2026-12-09", "url": "https://www.aada.asn.au/press_release/demonstrator-sales-rise-as-broader-used-car-market-slows/"}
+  ],
+  "latest": {"month": "2026-11", "listed_vehicles": 408079, "days_to_sell": 44.6, "dealer_sales_share": 0.438, "month_over_month_sales_change": -0.054},
+  "notice": "Media-release aggregates manually recorded on the as-of date; no live feed. Periods are subject to revision. Do not use these sales volumes to adjust individual 2023 asking-price benchmarks."
+}

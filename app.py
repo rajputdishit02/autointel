@@ -2,6 +2,7 @@
 import hashlib
 import io
 import json
+from datetime import date
 from pathlib import Path
 
 import joblib
@@ -12,7 +13,8 @@ import sklearn
 import streamlit as st
 
 from src.benchmark import closest_listings, listing_comparison
-from src.clean_data import clean_vehicles
+from src.clean_data import clean_vehicles, REQUIRED_COLUMNS
+from src.sensitivity import mileage_sensitivity
 from src.public_demo import scenario_key
 from src.model import (benchmark, train_models, select_scope, TARGET,
                        KM_MAX, YEAR_MIN, PRICE_MIN, PRICE_MAX)
@@ -51,9 +53,9 @@ def load_local_model(path, mtime):
     return joblib.load(path)
 
 
-@st.cache_data
-def read_uploaded_csv(payload):
-    return clean_vehicles(pd.read_csv(io.BytesIO(payload)))
+def read_uploaded_csv(payload, collection_year):
+    # Explicitly user-declared snapshot date; do not globally cache uploaded data.
+    return clean_vehicles(pd.read_csv(io.BytesIO(payload)), max_year=collection_year)
 
 
 def plot(fig, key):
@@ -109,7 +111,7 @@ def model_performance(report):
         v = report["slices"]["VIC"]
         st.write("**Victoria test slice:** {:,} listings · MAE {} · R² {:.3f} · interval coverage {:.1%}.".format(
             v["n"], money(v["mae_aud"]), v["r2"], v["interval_coverage"]))
-    st.warning("The model estimates 2023 asking prices, not current prices or transaction values. Overall interval coverage does not guarantee coverage for every price segment or vehicle.")
+    st.warning("The model estimates asking prices in the {} snapshot, not verified current or transaction prices. Overall interval coverage does not guarantee coverage for every price segment or vehicle.".format(report["collection_year"]))
 
 
 def market_explorer(data):
@@ -169,7 +171,7 @@ def market_explorer(data):
 
 def price_benchmark(data, artifact, report):
     st.subheader("Vehicle price benchmark")
-    st.caption("Compare an example with a 2023 historical asking-price benchmark. Not a current valuation.")
+    st.caption("Compare an example with the asking-price benchmark for your selected snapshot. Not a current valuation.")
     if artifact is None:
         st.info("Train or load the model to enable this tool.")
         return
@@ -221,7 +223,7 @@ def price_benchmark(data, artifact, report):
     nearby = same_model[(same_model["year"] - year).abs().le(3) & (same_model["kilometres"] - km).abs().le(50000)]
     if len(nearby) < 10:
         st.warning("Sparse support: only {} same-model examples within 3 years and 50,000 km. Treat this estimate cautiously.".format(len(nearby)))
-    if ask < 10000 and report and "1k-10k" in report["slices"]:
+    if min(ask, prediction) < 10000 and report and "1k-10k" in report["slices"]:
         st.warning("Budget segment caution: only {:.1%} interval coverage on historical test listings priced below AUD 10,000.".format(report["slices"]["1k-10k"]["interval_coverage"]))
     st.subheader("Compare two examples")
     pin_col, clear_col = st.columns([1, 1])
@@ -337,8 +339,23 @@ def public_price_benchmark(demo):
     st.plotly_chart(fig,width="stretch",key="demo_interval")
     if sparse:
         st.warning("Sparse historical support for this fictional scenario. Interpret the estimate cautiously.")
-    if ask < 10000 and demo.get("low_price_coverage") is not None:
+    if min(ask, prediction) < 10000 and demo.get("low_price_coverage") is not None:
         st.warning("Budget segment caution: historical interval coverage below AUD 10,000 was only {:.1%}.".format(demo["low_price_coverage"]))
+    st.subheader("What changes with mileage?")
+    points = pd.DataFrame(mileage_sensitivity(demo, vehicle_id, year, kilometres, state))
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(x=points["odometer_km"], y=points["upper_aud"], line=dict(width=0), showlegend=False))
+    fig.add_trace(go.Scatter(x=points["odometer_km"], y=points["lower_aud"], line=dict(width=0), fill="tonexty",
+                             fillcolor="rgba(0,127,135,0.15)", name="Nominal interval"))
+    fig.add_trace(go.Scatter(x=points["odometer_km"], y=points["estimate_aud"], mode="lines+markers",
+                             line=dict(color=TEAL,width=3), name="Model estimate",
+                             customdata=points[["difference_aud", "sparse"]],
+                             hovertemplate="%{x:,.0f} km<br>AUD $%{y:,.0f}<br>Change vs selected: $%{customdata[0]:,.0f}<br>Sparse support: %{customdata[1]}<extra></extra>"))
+    fig.add_trace(go.Scatter(x=[kilometres], y=[prediction], mode="markers", marker=dict(color=ORANGE,size=13), name="Selected mileage"))
+    fig.update_layout(xaxis_title="Odometer (km)", yaxis_title="Historical estimate (AUD)", height=300,
+                      margin=dict(l=8,r=8,t=15,b=5))
+    st.plotly_chart(fig,width="stretch",key="mileage_sensitivity")
+    st.caption("Only odometer changes; make, model year, transmission, fuel and state stay fixed. This is model sensitivity, not a causal depreciation curve or a live valuation. Points with sparse historical support may be unreliable.")
     st.subheader("Compare two scenarios")
     current={"Vehicle":"{} {}".format(year,vehicle_id),"Odometer (km)":kilometres,"State":state,
              "Asking (AUD)":ask,"Estimate (AUD)":prediction,"Interval (AUD)":"${:,.0f} – ${:,.0f}".format(lower,upper),
@@ -355,57 +372,133 @@ def public_price_benchmark(demo):
         st.caption("Pin a scenario, then change the vehicle, year, odometer or state to compare historical benchmarks.")
     st.caption("For an arbitrary vehicle input, source-level filters and closest historical listings, upload the original CSV and train the full model in this app.")
 
+def budget_research(exp):
+    st.subheader("V2 research · More affordable cars")
+    st.caption("Retrospective research on the original 2023 snapshot. Not the deployed estimator.")
+    original, candidate = (exp["test_comparison"][key] for key in ("original", "budget_aware"))
+    a, b = original["slices"]["1k-10k"], candidate["slices"]["1k-10k"]
+    cols = st.columns(3)
+    cols[0].metric("Budget MAE (experimental)", money(b["mae_aud"]),
+                   "{:.1%} lower".format(1-b["mae_aud"]/a["mae_aud"]), delta_color="off")
+    cols[1].metric("Budget interval coverage", "{:.1%}".format(b["interval_coverage"]),
+                   "+{:.1f} percentage points".format(100*(b["interval_coverage"]-a["interval_coverage"])), delta_color="off")
+    cols[2].metric("Overall MAE (experimental)", money(candidate["overall"]["mae_aud"]),
+                    "+{:.1%}".format(candidate["overall"]["mae_aud"]/original["overall"]["mae_aud"]-1), delta_color="off")
+    st.write("The experiment weights listings below AUD 10,000 during training and calibrates uncertainty by **predicted** price bands. The weight was selected using grouped training-only CV under a 2% overall CV MAE increase limit.")
+    comparison = pd.DataFrame([{"Model":"Released V1", "Budget MAE (AUD)":a["mae_aud"],
+                               "Budget coverage (%)":100*a["interval_coverage"], "Overall MAE (AUD)":original["overall"]["mae_aud"],
+                               "Overall coverage (%)":100*original["overall_coverage"]},
+                              {"Model":"V2 experiment", "Budget MAE (AUD)":b["mae_aud"],
+                               "Budget coverage (%)":100*b["interval_coverage"], "Overall MAE (AUD)":candidate["overall"]["mae_aud"],
+                               "Overall coverage (%)":100*candidate["overall_coverage"]}])
+    st.dataframe(comparison.round(1), hide_index=True, width="stretch")
+    st.warning(exp["test_notice"] + " Budget coverage remains below 90%; the public prediction engine remains V1 pending a fresh validation dataset.")
+
+
+def recent_market_context(snapshot):
+    st.subheader("Recent Australian market context")
+    st.caption("National used-vehicle sales · Latest included month: {} · checked {}".format(snapshot["latest"]["month"],snapshot["as_of"]))
+    latest = snapshot["latest"]
+    row = st.columns(4)
+    row[0].metric("Vehicles sold", "{:,}".format(snapshot["months"][-1]["sales"]), "{:.1%} MoM".format(latest["month_over_month_sales_change"]))
+    row[1].metric("Vehicles listed", "{:,}".format(latest["listed_vehicles"]))
+    row[2].metric("Average days to sell", "{:.1f}".format(latest["days_to_sell"]))
+    row[3].metric("Dealer share", "{:.1%}".format(latest["dealer_sales_share"]))
+    frame = pd.DataFrame(snapshot["months"])
+    fig = px.bar(frame, x="month", y="sales", text_auto=",.0f", color_discrete_sequence=[TEAL],
+                 labels={"month":"Sales month", "sales":"Reported national sales"})
+    plot(fig,"recent_market_sales")
+    st.caption(snapshot["notice"])
+    st.markdown("**Sources: AADA and AutoGrab**")
+    for item in snapshot["months"]:
+        st.markdown("- [{} report]({}) · released {}".format(item["month"], item["url"], item["published"]))
+    st.info("These are published aggregates of market activity, not training records. They cannot establish an individual car's current price.")
+
+
 st.title("AutoIntel")
-st.caption("AUSTRALIAN USED-CAR INTELLIGENCE  •  HISTORICAL 2023 SNAPSHOT")
 with st.sidebar:
     st.header("Data source")
     st.markdown("[Australian Vehicle Prices · Kaggle](https://www.kaggle.com/datasets/nelgiriyewithana/australian-vehicle-prices)")
-    uploaded = st.file_uploader("Upload original vehicle CSV", type=["csv"])
-    st.caption("Try the included public demo without uploading anything. For full interactive data analysis and arbitrary supported vehicle inputs, upload the original Kaggle CSV and train the model. Raw listings and the serialized model are not included in the public repository.")
+    uploaded = st.file_uploader("Upload authorised vehicle CSV", type=["csv"])
+    st.caption("Use the included public 2023 demo without an upload. For full inference, upload your own authorised Australian used-car asking-price snapshot in the compatible schema. Uploaded data is held in the session, not published to GitHub.")
+    with st.expander("CSV requirements"):
+        st.write("Required columns (case-sensitive): " + ", ".join(sorted(REQUIRED_COLUMNS)))
+        st.write("Use AUD asking prices, numeric model years, kilometres, condition USED, and Australian state abbreviations at the end of Location. Include one observation snapshot; the declared year is not independently verified.")
+        st.download_button("Download CSV header template", ",".join(sorted(REQUIRED_COLUMNS))+"\n", "autointel_upload_template.csv", "text/csv")
+    collection_year = 2023
+    if uploaded is not None:
+        collection_year = int(st.number_input("Dataset collection year", min_value=1990, max_value=date.today().year, value=2023, step=1,
+                                               help="Select when these listings were collected, not the newest model year or today's year by default."))
     st.divider()
-    st.markdown("**Model scope**\n\n- Used listings only\n- AUD 1,000–200,000\n- Model years 1990–2023\n- Up to 400,000 km")
+    st.markdown("**Model scope**\n\n- Used listings only\n- AUD 1,000–200,000\n- Model years 1990–{}\n- Up to 400,000 km".format(collection_year))
 
 data, artifact, report = None, None, None
 if uploaded is not None:
     payload = uploaded.getvalue()
-    data_id = hashlib.sha256(payload).hexdigest()
-    try:
-        cleaned, quality = read_uploaded_csv(payload)
-        data = select_scope(cleaned)
+    data_id = (hashlib.sha256(payload).hexdigest(), collection_year)
+    old = st.session_state.get("uploaded_data")
+    if old is None or old[0] != data_id:
+        st.session_state.pop("uploaded_model", None)
+        st.session_state.pop("uploaded_data", None)
+        st.session_state.pop("pinned_vehicle", None)
+        try:
+            cleaned, quality = read_uploaded_csv(payload, collection_year)
+            st.session_state["uploaded_data"] = (data_id, cleaned, quality)
+        except (ValueError, KeyError, pd.errors.ParserError) as error:
+            st.error("Unable to read CSV: " + str(error))
+    if "uploaded_data" in st.session_state:
+        _, cleaned, quality = st.session_state["uploaded_data"]
+        data = select_scope(cleaned, collection_year)
         st.sidebar.success("{:,} in-scope listings".format(len(data)))
-    except (ValueError, KeyError, pd.errors.ParserError) as error:
-        st.error("Unable to read CSV: " + str(error))
-    if data is not None and len(data) >= 60:
-        if st.sidebar.button("Train & evaluate uploaded dataset", type="primary"):
+        removed = [{"Reason": k.replace("_", " "), "Rows": v} for k,v in quality["removed_by_reason"].items()]
+        with st.sidebar.expander("Upload quality report"):
+            st.write("{:,} raw rows → {:,} cleaned → {:,} in scope".format(quality["input_rows"], len(cleaned), len(data)))
+            st.dataframe(pd.DataFrame(removed), hide_index=True, width="stretch")
+        if len(data) < 60:
+            st.sidebar.warning("At least 60 in-scope listings and 15 distinct listing groups are required for model training.")
+        elif st.sidebar.button("Train & evaluate uploaded dataset", type="primary"):
             try:
                 with st.spinner("Training models and evaluating held-out data…"):
-                    item, result = train_models(cleaned)
+                    item, result = train_models(cleaned, collection_year)
                 st.session_state["uploaded_model"] = (data_id, item, result)
             except ValueError as error:
                 st.error(str(error))
         saved = st.session_state.get("uploaded_model")
         if saved and saved[0] == data_id:
             artifact, report = saved[1:]
-elif DATA.exists():
-    data = select_scope(read_local_data(str(DATA), DATA.stat().st_mtime))
-    st.sidebar.success("{:,} in-scope local listings".format(len(data)))
-    if MODEL.exists() and REPORT.exists():
-        result = read_json(REPORT)
-        if result.get("processed_csv_sha256") == hashlib.sha256(DATA.read_bytes()).hexdigest() and result.get("sklearn_version") == sklearn.__version__:
-            artifact, report = load_local_model(str(MODEL), MODEL.stat().st_mtime), result
+else:
+    st.session_state.pop("uploaded_data",None)
+    st.session_state.pop("uploaded_model",None)
+    if DATA.exists():
+        cleaned = read_local_data(str(DATA), DATA.stat().st_mtime)
+        local_year = int((cleaned["year"]+cleaned["vehicle_age_years"]).iloc[0]) if len(cleaned) and "vehicle_age_years" in cleaned else 2023
+        collection_year = local_year
+        data = select_scope(cleaned, collection_year)
+        st.sidebar.success("{:,} in-scope local listings".format(len(data)))
+        if MODEL.exists() and REPORT.exists():
+            result = read_json(REPORT)
+            if (result.get("processed_csv_sha256") == hashlib.sha256(DATA.read_bytes()).hexdigest()
+                and result.get("sklearn_version") == sklearn.__version__ and result.get("collection_year") == collection_year):
+                artifact, report = load_local_model(str(MODEL), MODEL.stat().st_mtime), result
+            else:
+                st.warning("The saved model does not match the current data, collection year or scikit-learn version. Train again.")
         else:
-            st.warning("The saved model does not match the current data or scikit-learn version. Run python -m src.model again.")
-    else:
-        st.sidebar.info("Run python -m src.model to train the local benchmark.")
+            st.sidebar.info("Run python -m src.model to train the local benchmark.")
 
-overview, estimate, performance = st.tabs(["Market explorer", "Price benchmark", "Model evaluation"])
+st.caption("AUSTRALIAN USED-CAR INTELLIGENCE  •  {}".format(
+    "{} USER-DECLARED SNAPSHOT".format(collection_year) if uploaded is not None and data is not None and not data.empty
+    else "{} LOCAL SNAPSHOT".format(collection_year) if data is not None and not data.empty
+    else "HISTORICAL 2023 PUBLIC DEMO"))
+overview, estimate, performance, recent = st.tabs(["Market explorer", "Price benchmark", "Model evaluation", "Recent market"])
 if data is None or data.empty:
     with overview:
         path = ROOT / "reports/market_summary.json"
         if path.exists():
+            if uploaded is not None:
+                st.warning("No usable upload; showing the published 2023 demo instead.")
             public_market_explorer(read_json(path))
         else:
-            st.info("Upload the original dataset on the left to use interactive filters.")
+            st.info("Upload the dataset on the left to use interactive filters.")
     with estimate:
         path = ROOT / "reports/demo_scenarios.json"
         if path.exists():
@@ -423,3 +516,12 @@ else:
         price_benchmark(data, artifact, report)
     with performance:
         model_performance(report)
+with performance:
+    path = ROOT / "reports/budget_experiment.json"
+    if path.exists():
+        st.divider()
+        budget_research(read_json(path))
+with recent:
+    path = ROOT / "reports/recent_market.json"
+    if path.exists():
+        recent_market_context(read_json(path))

@@ -6,6 +6,15 @@
 
 AutoIntel explores how vehicle attributes and location relate to used-car asking prices, and aims to help buyers and analysts benchmark an advertised vehicle against comparable historical listings.
 
+## V2 upgrades
+
+- Recent Australian market context (September–November 2026) using separately cited AADA/AutoGrab aggregate reports.
+- Mileage sensitivity charts that compare model predictions with the other scenario inputs fixed.
+- Authorised CSV upload with user-declared collection year, schema template, and per-upload cleaning report.
+- Budget research: retrospective MAE below AUD 10,000 improved from **$2,504 to $2,061**; interval coverage improved from **72.6% to 82.2%**. Overall MAE rose slightly, so the released prediction model remains unchanged.
+
+See [V2 methodology and data acquisition plan](docs/V2.md). The existing test set was previously observed; a fresh validation dataset is required before promoting the experimental model.
+
 ## Business problem
 
 Buyers often compare cars by price alone. A fair comparison should account for brand, model, age, odometer reading, fuel, transmission, and location. AutoIntel turns these factors into a benchmark with calibrated uncertainty and a Victoria-specific analysis. Melbourne-only validation is not possible without a reliable metropolitan boundary mapping.
@@ -40,6 +49,9 @@ Gradient boosting was selected through training-only grouped cross-validation. T
 - [x] Publish a reproducible portfolio repository
 - [x] Build public no-upload demo using 360 fictional scenarios from the trained model
 - [x] Deploy and verify a publicly hosted demonstration
+- [x] Add a separately dated recent market-context view, mileage sensitivity and reusable snapshot ingestion
+- [x] Run budget-car research with training-only model selection
+- [ ] Obtain a recent authorised listing dataset and independently validate V2
 
 ## Dataset
 
@@ -82,7 +94,9 @@ autointel/
 │   ├── analyze.py     # Visualizations, aggregates and SQLite database
 │   ├── report_metrics.py
 │   ├── benchmark.py   # Comparable listing search and comparison
-│   └── public_demo.py # Generate public scenario predictions
+│   ├── public_demo.py # Generate public scenario predictions
+│   ├── sensitivity.py # Compare scenario mileage effects
+│   └── budget_experiment.py # Retrospective budget-weighting experiment
 ├── sql/               # Reusable SQLite queries
 ├── reports/           # Aggregate charts and evaluation JSON
 ├── docs/              # Model card
@@ -125,7 +139,7 @@ The dashboard provides:
 
 **Public demo mode (no upload required):** The dashboard uses real aggregate market statistics, grouped model reports, and a precomputed grid of **360 fictional vehicle scenarios** scored by the trained historical gradient boosting model. Choose from ten example makes/models, three model years per vehicle, four odometer values and three states (VIC, NSW, QLD). Change the hypothetical asking price and pin examples to compare. These are model-generated predictions, not individual vehicle listings or live inference. No raw dataset or serialized model is published.
 
-**Full mode:** Upload the original Kaggle CSV and click **Train & evaluate uploaded dataset** for arbitrary supported vehicle inputs, detailed dataset filters and same-model comparisons, or create local artifacts with the CLI. No joblib upload is accepted. The local app validates the data hash and scikit-learn version before loading the trusted local model.
+**Full mode:** Upload the original Kaggle CSV or your own authorised compatible asking-price CSV, select its actual collection year, and click **Train & evaluate uploaded dataset** for arbitrary supported vehicle inputs, detailed dataset filters and same-model comparisons. The sidebar offers the required-column template and cleaning report. Use `--collection-year YEAR` for the cleaning and training CLI steps if processing a later snapshot. No dataset freshness is independently verified; a current date alone does not make an upload current. You can also create local artifacts with the CLI. No joblib upload is accepted. The local app validates the data hash and scikit-learn version before loading the trusted local model.
 
 To reproduce the public grid after training, run `python -m src.public_demo`. The dashboard is deployed on [Streamlit Community Cloud](https://autointel-rajput.streamlit.app/), using the `main` branch and Python 3.12. The app's region filter, example vehicle selection and model evaluation were verified after deployment.
 
@@ -135,6 +149,6 @@ Running `python -m src.analyze` creates a local SQLite database at `artifacts/ve
 
 ## Development status
 
-The original CSV was downloaded from Kaggle and processed locally. All reported market observations and model metrics above come from actual listings. The unit tests use fictional input to verify expected behavior, not to estimate market performance. The dashboard smoke test also verifies startup, and the real-data workflow was tested locally using Victoria filtering, benchmark inputs and two-vehicle comparison. All 16 automated tests and GitHub Actions passed before deployment.
+The original CSV was downloaded from Kaggle and processed locally. All reported market observations and model metrics above come from actual listings. The unit tests use fictional input to verify expected behavior, not to estimate market performance. The dashboard smoke test also verifies startup, and the real-data workflow was tested locally using Victoria filtering, benchmark inputs and two-vehicle comparison. V1 passed its 16 automated tests and GitHub Actions before deployment. V2 adds tests for collection-year handling, weighting selection, calibration fallbacks, scenario sensitivity and source metadata.
 
 Built as a data science portfolio project with AI-assisted development.

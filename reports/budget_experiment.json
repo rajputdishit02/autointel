@@ -1,0 +1,322 @@
+{
+  "collection_year": 2023,
+  "status": "retrospective experiment; not deployed",
+  "test_notice": "The V1 test set was previously reported. Reuse makes this an exploratory benchmark, not independent V2 validation.",
+  "selection": "Minimise budget (< AUD 10,000) grouped development CV MAE with <= 2% global CV MAE increase versus weight 1.",
+  "selected_weight": 4,
+  "cv_candidates": [
+    {
+      "weight": 1,
+      "overall": {
+        "n": 8898,
+        "mae_aud": 5726.916250971529,
+        "rmse_aud": 11879.95862256795,
+        "r2": 0.7280979542892744,
+        "median_absolute_error_aud": 2780.3565243314442,
+        "mean_signed_error_aud": -1164.9452202664074
+      },
+      "budget": {
+        "n": 683,
+        "mae_aud": 2468.8770285425735,
+        "rmse_aud": 3695.5276366650382,
+        "r2": -3.5715478628638984,
+        "median_absolute_error_aud": 1648.8370455262511,
+        "mean_signed_error_aud": 1909.1350489914305
+      }
+    },
+    {
+      "weight": 2,
+      "overall": {
+        "n": 8898,
+        "mae_aud": 5777.339061489266,
+        "rmse_aud": 11961.982047568667,
+        "r2": 0.7243303774203649,
+        "median_absolute_error_aud": 2820.708978686045,
+        "mean_signed_error_aud": -1256.463799109248
+      },
+      "budget": {
+        "n": 683,
+        "mae_aud": 2289.003113017013,
+        "rmse_aud": 3540.4345532039497,
+        "r2": -3.19588429278944,
+        "median_absolute_error_aud": 1516.681699704699,
+        "mean_signed_error_aud": 1615.2896895907222
+      }
+    },
+    {
+      "weight": 4,
+      "overall": {
+        "n": 8898,
+        "mae_aud": 5826.545182552029,
+        "rmse_aud": 12017.218024081478,
+        "r2": 0.7217786202335217,
+        "median_absolute_error_aud": 2929.8084180542464,
+        "mean_signed_error_aud": -1302.0448264185297
+      },
+      "budget": {
+        "n": 683,
+        "mae_aud": 2134.1507239519965,
+        "rmse_aud": 3510.4170927542345,
+        "r2": -3.125036571527456,
+        "median_absolute_error_aud": 1408.6624007436203,
+        "mean_signed_error_aud": 1405.1725595615585
+      }
+    }
+  ],
+  "predicted_price_band_edges_aud": [
+    15000,
+    30000
+  ],
+  "band_calibration": {
+    "global": 0.360525899920221,
+    "bands": [
+      {
+        "band": 0,
+        "n": 488,
+        "radius": 0.3799959285266503,
+        "fallback": false
+      },
+      {
+        "band": 1,
+        "n": 1171,
+        "radius": 0.3190721083656296,
+        "fallback": false
+      },
+      {
+        "band": 2,
+        "n": 1317,
+        "radius": 0.3947908217505063,
+        "fallback": false
+      }
+    ]
+  },
+  "test_comparison": {
+    "original": {
+      "overall": {
+        "n": 2974,
+        "mae_aud": 5268.782954153157,
+        "rmse_aud": 9713.701673300538,
+        "r2": 0.7890431102949631,
+        "median_absolute_error_aud": 2787.4613676597637,
+        "mean_signed_error_aud": -513.7049799467593
+      },
+      "overall_coverage": 0.9038332212508406,
+      "median_interval_width_aud": 20644.12602651349,
+      "slices": {
+        "VIC": {
+          "n": 729,
+          "mae_aud": 5283.985810322734,
+          "rmse_aud": 9637.025843004021,
+          "r2": 0.7978982681622019,
+          "median_absolute_error_aud": 2889.550085015213,
+          "mean_signed_error_aud": -777.8465850214415,
+          "interval_coverage": 0.9012345679012346
+        },
+        "NSW": {
+          "n": 1130,
+          "mae_aud": 5606.567783888381,
+          "rmse_aud": 10299.705487703202,
+          "r2": 0.7711284210466849,
+          "median_absolute_error_aud": 2922.353489957208,
+          "mean_signed_error_aud": -136.619359214987,
+          "interval_coverage": 0.8884955752212389
+        },
+        "QLD": {
+          "n": 500,
+          "mae_aud": 5075.102064453777,
+          "rmse_aud": 9930.864171815912,
+          "r2": 0.7086148224439971,
+          "median_absolute_error_aud": 2534.558448451424,
+          "mean_signed_error_aud": -147.0350521135751,
+          "interval_coverage": 0.908
+        },
+        "SA": {
+          "n": 141,
+          "mae_aud": 4542.748977796722,
+          "rmse_aud": 8173.4586575211015,
+          "r2": 0.8117274114531284,
+          "median_absolute_error_aud": 2724.112335142413,
+          "mean_signed_error_aud": -765.1613884912884,
+          "interval_coverage": 0.9148936170212766
+        },
+        "WA": {
+          "n": 326,
+          "mae_aud": 4672.2306771326,
+          "rmse_aud": 8271.442055984233,
+          "r2": 0.8713454639487304,
+          "median_absolute_error_aud": 2475.117607687308,
+          "mean_signed_error_aud": -1041.6779430048698,
+          "interval_coverage": 0.9386503067484663
+        },
+        "TAS": {
+          "n": 50,
+          "mae_aud": 4665.459932324783,
+          "rmse_aud": 6405.949372805854,
+          "r2": 0.8104690846312539,
+          "median_absolute_error_aud": 2684.2557830829737,
+          "mean_signed_error_aud": 1055.5403044168409,
+          "interval_coverage": 0.96
+        },
+        "ACT": {
+          "n": 80,
+          "mae_aud": 5934.874250850446,
+          "rmse_aud": 10650.28947818793,
+          "r2": 0.7979371430458959,
+          "median_absolute_error_aud": 3321.393522780276,
+          "mean_signed_error_aud": -3525.674558224147,
+          "interval_coverage": 0.9125
+        },
+        "1k-10k": {
+          "n": 219,
+          "mae_aud": 2503.811539269906,
+          "rmse_aud": 4493.591594910566,
+          "r2": -5.4400978819314405,
+          "median_absolute_error_aud": 1413.1695044498538,
+          "mean_signed_error_aud": 2136.638628110982,
+          "interval_coverage": 0.726027397260274
+        },
+        "10k-25k": {
+          "n": 1072,
+          "mae_aud": 2855.9506190110255,
+          "rmse_aud": 4382.5015923697765,
+          "r2": -0.04813839227468564,
+          "median_absolute_error_aud": 1939.3901263107964,
+          "mean_signed_error_aud": 1182.088652232387,
+          "interval_coverage": 0.9244402985074627
+        },
+        "25k-50k": {
+          "n": 1294,
+          "mae_aud": 4873.786064069929,
+          "rmse_aud": 7255.757123386354,
+          "r2": -0.16307029888592717,
+          "median_absolute_error_aud": 3153.8878107164437,
+          "mean_signed_error_aud": 296.88393962162945,
+          "interval_coverage": 0.9374034003091191
+        },
+        "50k-200k": {
+          "n": 389,
+          "mae_aud": 14788.60552201819,
+          "rmse_aud": 21953.415419849694,
+          "r2": 0.1026484662388244,
+          "median_absolute_error_aud": 9361.814298132886,
+          "mean_signed_error_aud": -9375.448131057776,
+          "interval_coverage": 0.8354755784061697
+        }
+      }
+    },
+    "budget_aware": {
+      "overall": {
+        "n": 2974,
+        "mae_aud": 5367.528761501457,
+        "rmse_aud": 9912.239546898185,
+        "r2": 0.7803315077918824,
+        "median_absolute_error_aud": 2807.012532091114,
+        "mean_signed_error_aud": -698.1484014118495
+      },
+      "overall_coverage": 0.902488231338265,
+      "median_interval_width_aud": 18314.23697900252,
+      "slices": {
+        "VIC": {
+          "n": 729,
+          "mae_aud": 5316.1937430318785,
+          "rmse_aud": 10062.621845684693,
+          "r2": 0.7796534311761321,
+          "median_absolute_error_aud": 2768.20709777543,
+          "mean_signed_error_aud": -1096.2808662132754,
+          "interval_coverage": 0.8998628257887518
+        },
+        "NSW": {
+          "n": 1130,
+          "mae_aud": 5684.586652919681,
+          "rmse_aud": 10461.788863748494,
+          "r2": 0.7638683756514029,
+          "median_absolute_error_aud": 2949.257222543072,
+          "mean_signed_error_aud": -412.0665979730912,
+          "interval_coverage": 0.8911504424778761
+        },
+        "QLD": {
+          "n": 500,
+          "mae_aud": 5235.895328133705,
+          "rmse_aud": 9882.462135435302,
+          "r2": 0.7114482649053049,
+          "median_absolute_error_aud": 2752.3034373942683,
+          "mean_signed_error_aud": -170.85152754093536,
+          "interval_coverage": 0.902
+        },
+        "SA": {
+          "n": 141,
+          "mae_aud": 4517.536369345936,
+          "rmse_aud": 8558.865127263265,
+          "r2": 0.7935534076750294,
+          "median_absolute_error_aud": 2458.791068945775,
+          "mean_signed_error_aud": -762.7603457859668,
+          "interval_coverage": 0.9290780141843972
+        },
+        "WA": {
+          "n": 326,
+          "mae_aud": 4902.3707972588845,
+          "rmse_aud": 8464.765054244475,
+          "r2": 0.8652612678513891,
+          "median_absolute_error_aud": 2594.063766394801,
+          "mean_signed_error_aud": -1142.578627707534,
+          "interval_coverage": 0.9294478527607362
+        },
+        "TAS": {
+          "n": 50,
+          "mae_aud": 5222.155094554146,
+          "rmse_aud": 7735.992513684269,
+          "r2": 0.7235954819753634,
+          "median_absolute_error_aud": 2940.33112272407,
+          "mean_signed_error_aud": 1238.007127243479,
+          "interval_coverage": 0.94
+        },
+        "ACT": {
+          "n": 80,
+          "mae_aud": 5921.168810450567,
+          "rmse_aud": 10171.832708096428,
+          "r2": 0.8156844049966364,
+          "median_absolute_error_aud": 2954.6824502756463,
+          "mean_signed_error_aud": -3076.498872661864,
+          "interval_coverage": 0.9
+        },
+        "1k-10k": {
+          "n": 219,
+          "mae_aud": 2060.9815061966488,
+          "rmse_aud": 3467.4264328306804,
+          "r2": -2.834597477483235,
+          "median_absolute_error_aud": 1252.185164882506,
+          "mean_signed_error_aud": 1447.4293113406386,
+          "interval_coverage": 0.821917808219178
+        },
+        "10k-25k": {
+          "n": 1072,
+          "mae_aud": 3007.0365192767135,
+          "rmse_aud": 4503.945213417172,
+          "r2": -0.10703324192624653,
+          "median_absolute_error_aud": 2019.7373401621753,
+          "mean_signed_error_aud": 1033.07151949507,
+          "interval_coverage": 0.8936567164179104
+        },
+        "25k-50k": {
+          "n": 1294,
+          "mae_aud": 4886.2377983154365,
+          "rmse_aud": 7275.662195177994,
+          "r2": -0.16946046686799976,
+          "median_absolute_error_aud": 3229.808130583282,
+          "mean_signed_error_aud": 282.4718661521478,
+          "interval_coverage": 0.9412673879443586
+        },
+        "50k-200k": {
+          "n": 389,
+          "mae_aud": 15335.066136666974,
+          "rmse_aud": 22636.365376361384,
+          "r2": 0.045948521262542896,
+          "median_absolute_error_aud": 9383.18119515117,
+          "mean_signed_error_aud": -9938.95020226744,
+          "interval_coverage": 0.8431876606683805
+        }
+      }
+    }
+  },
+  "processed_csv_sha256": "1ae43184fb6aea8bce005544b37aa8304c26241bbdf9e841c20d07fdbb687673"
+}
