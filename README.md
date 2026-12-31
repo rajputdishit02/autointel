@@ -36,7 +36,8 @@ Gradient boosting was selected through training-only grouped cross-validation. T
 - [x] Train and evaluate on actual historical listings
 - [x] Build and locally test an interactive Streamlit dashboard with uncertainty and comparable listings
 - [x] Publish a reproducible portfolio repository
-- [ ] Deploy a publicly hosted demonstration (optional next step)
+- [x] Build public no-upload demo using 360 fictional scenarios from the trained model
+- [ ] Deploy a publicly hosted demonstration
 
 ## Dataset
 
@@ -78,7 +79,8 @@ autointel/
 │   ├── model.py       # Train, calibrate and evaluate
 │   ├── analyze.py     # Visualizations, aggregates and SQLite database
 │   ├── report_metrics.py
-│   └── benchmark.py   # Comparable listing search and comparison
+│   ├── benchmark.py   # Comparable listing search and comparison
+│   └── public_demo.py # Generate public scenario predictions
 ├── sql/               # Reusable SQLite queries
 ├── reports/           # Aggregate charts and evaluation JSON
 ├── docs/              # Model card
@@ -96,6 +98,7 @@ Run after the data-cleaning step:
 python -m src.model
 python -m src.analyze
 python -m src.report_metrics
+python -m src.public_demo
 ```
 
 The model has a prespecified mainstream-car scope: 1990–2023 vehicles with up to 400,000 km and historical asking prices of AUD 1,000–200,000. We compare a median baseline, ridge regression and histogram gradient boosting. A group-aware split uses approximately 60% training, 20% calibration and 20% test data. Model selection uses three-fold grouped cross-validation on the training partition only; the test set remains out of selection. Approximate listing groups use make, model, model year and rounded mileage. VINs are unavailable, so remaining duplicates cannot be ruled out.
@@ -118,7 +121,11 @@ The dashboard provides:
 - Two-vehicle comparison: pin one vehicle and change the input fields to compare against another.
 - Model evaluation, including comparison with a median baseline and segment-level coverage limitations.
 
-If you clone this repository without the original dataset, the dashboard shows the published aggregate charts and performance metrics; upload the original Kaggle CSV and click **Train & evaluate uploaded dataset** to enable interactive features, or create the local artifacts with the CLI. No joblib upload is accepted. The dashboard is tested locally, not currently deployed to a public URL.
+**Public demo mode (no upload required):** The dashboard uses real aggregate market statistics, grouped model reports, and a precomputed grid of **360 fictional vehicle scenarios** scored by the trained historical gradient boosting model. Choose from ten example makes/models, three model years per vehicle, four odometer values and three states (VIC, NSW, QLD). Change the hypothetical asking price and pin examples to compare. These are model-generated predictions, not individual vehicle listings or live inference. No raw dataset or serialized model is published.
+
+**Full mode:** Upload the original Kaggle CSV and click **Train & evaluate uploaded dataset** for arbitrary supported vehicle inputs, detailed dataset filters and same-model comparisons, or create local artifacts with the CLI. No joblib upload is accepted. The local app validates the data hash and scikit-learn version before loading the trusted local model.
+
+To reproduce the public grid after training, run `python -m src.public_demo`. The dashboard is tested locally; public hosting is a separate deployment step.
 
 ## SQL analysis
 

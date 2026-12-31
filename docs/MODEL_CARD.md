@@ -48,6 +48,10 @@ The selected histogram gradient boosting model reduced held-out MAE by 63.4% rel
 
 The inexpensive segment is materially overpredicted on average (signed error +AUD $2,137), and interval coverage is too low. High-priced vehicles also have weaker coverage and large error. The app shows a budget warning and sparse-local-comparable warning. No test results were used to retune the model.
 
+## Public scenario demo
+
+The public repository includes a 360-configuration grid of precomputed predictions for fictional inputs (ten make/model examples, three years each, four odometer values, and VIC/NSW/QLD). It contains no raw or processed vehicle listings and no estimator weights. This makes the no-upload dashboard interactive, while arbitrary supported vehicle inference remains available with an authorized CSV or local artifacts. The grid is generated from the evaluated model and its calibrated radius by `src.public_demo`; the report's processed data checksum is validated before generation.
+
 ## Limits and next steps
 
 The dataset is historical and not representative of every market segment. There is no time series of listing transactions, so changes in market prices since 2023 cannot be estimated. State-level evaluation is not a Melbourne-specific validation. A production system would need a legitimately licensed up-to-date feed, verified outcomes, finer geographic identifiers, condition and vehicle history, and a future-period test set. Calibrate on new independent records and validate each price tier before any production use.
