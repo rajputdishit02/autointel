@@ -6,7 +6,7 @@ AutoIntel explores how vehicle attributes and location relate to used-car asking
 
 ## Business problem
 
-Buyers often compare cars by price alone. A fair comparison should account for brand, model, age, odometer reading, fuel, transmission, and location. AutoIntel will turn these factors into an interpretable benchmark, with a Melbourne-focused analysis when sample coverage supports it.
+Buyers often compare cars by price alone. A fair comparison should account for brand, model, age, odometer reading, fuel, transmission, and location. AutoIntel turns these factors into a benchmark with calibrated uncertainty and a Victoria-specific analysis. Melbourne-only validation is not possible without a reliable metropolitan boundary mapping.
 
 ## Results at a glance
 
@@ -34,14 +34,15 @@ Gradient boosting was selected through training-only grouped cross-validation. T
 - [x] Exploratory analysis of the actual dataset and Victorian coverage
 - [x] Implement and test price model selection, grouped evaluation and calibration
 - [x] Train and evaluate on actual historical listings
-- [ ] Build an interactive Streamlit dashboard with uncertainty and comparable listings
-- [ ] Publish a reproducible portfolio demonstration
+- [x] Build and locally test an interactive Streamlit dashboard with uncertainty and comparable listings
+- [x] Publish a reproducible portfolio repository
+- [ ] Deploy a publicly hosted demonstration (optional next step)
 
 ## Dataset
 
-The proposed development dataset is [Australian Vehicle Prices](https://www.kaggle.com/datasets/nelgiriyewithana/australian-vehicle-prices), published by Nidula ElgiriyeWithana in 2023. It contains historical Australian vehicle listings, including asking price, year, kilometres, brand, model, condition, and location. The dataset is not a live feed, and prices are not confirmed transaction prices. Version 1 contains 16,734 rows and 19 columns. The dataset page lists its license as “Other (specified in description)” and explicitly mentions price-prediction and analysis use cases. Download it from the original source and keep raw data and model artifacts outside Git; the project does not redistribute the dataset.
+The development dataset is [Australian Vehicle Prices](https://www.kaggle.com/datasets/nelgiriyewithana/australian-vehicle-prices), published by Nidula ElgiriyeWithana in 2023. It contains historical Australian vehicle listings, including asking price, year, kilometres, brand, model, condition, and location. The dataset is not a live feed, and prices are not confirmed transaction prices. Version 1 contains 16,734 rows and 19 columns. The dataset page lists its license as “Other (specified in description)” and explicitly mentions price-prediction and analysis use cases. Download it from the original source and keep raw data and model artifacts outside Git; the project does not redistribute the dataset.
 
-The eventual estimator will be explicitly labeled as a historical asking-price benchmark unless validated on more recent data. It is not a professional vehicle valuation.
+The estimator is explicitly labeled as a historical asking-price benchmark. It is not a professional vehicle valuation.
 
 ## Setup
 
@@ -63,25 +64,26 @@ python -m src.clean_data --input "data/raw/Australian Vehicle Prices.csv" --outp
 python -m unittest discover -s tests -v
 ```
 
-Pass `--state VIC` to restrict the cleaning output to listings whose location ends in VIC. This is a Victoria filter, not a precise Melbourne filter.
+To reproduce the published national results, use the full CSV as shown above. The optional `--state VIC` flag can produce a separate regional extract; this is a Victoria filter, not a precise Melbourne filter.
 
 ## Repository structure
 
 ```
 autointel/
+├── app.py             # Streamlit dashboard
 ├── data/
 │   └── raw/           # Download CSV here; not committed
 ├── src/
 │   ├── clean_data.py  # Reproducible preprocessing
 │   ├── model.py       # Train, calibrate and evaluate
 │   ├── analyze.py     # Visualizations, aggregates and SQLite database
-│   └── report_metrics.py
+│   ├── report_metrics.py
+│   └── benchmark.py   # Comparable listing search and comparison
 ├── sql/               # Reusable SQLite queries
 ├── reports/           # Aggregate charts and evaluation JSON
 ├── docs/              # Model card
 ├── tests/
-│   ├── test_clean_data.py
-│   └── test_model.py
+│   └── test_*.py      # Unit tests and app smoke test
 ├── requirements.txt
 └── README.md
 ```
@@ -100,8 +102,30 @@ The model has a prespecified mainstream-car scope: 1990–2023 vehicles with up 
 
 We report MAE in AUD, RMSE, R², performance slices by price range and state, and observed coverage of 90% nominal split-conformal prediction intervals. The interval is calibrated on log-price residuals, so its width scales with the estimate. It is not a guarantee for an individual vehicle, a legal appraisal or a current market valuation. The local model artifact and processed dataset are intentionally ignored by Git.
 
+## Run the dashboard
+
+After cleaning and training, run:
+
+```bash
+python -m streamlit run app.py
+```
+
+The dashboard provides:
+
+- Market explorer with region, brand, and historical price filters.
+- Historical benchmark with calibrated prediction intervals and an asking-price comparison.
+- Same-make/model comparable listings, ranked by year, odometer, and state.
+- Two-vehicle comparison: pin one vehicle and change the input fields to compare against another.
+- Model evaluation, including comparison with a median baseline and segment-level coverage limitations.
+
+If you clone this repository without the original dataset, the dashboard shows the published aggregate charts and performance metrics; upload the original Kaggle CSV and click **Train & evaluate uploaded dataset** to enable interactive features, or create the local artifacts with the CLI. No joblib upload is accepted. The dashboard is tested locally, not currently deployed to a public URL.
+
+## SQL analysis
+
+Running `python -m src.analyze` creates a local SQLite database at `artifacts/vehicles.sqlite`. Sample SQL queries are provided in [sql/market_queries.sql](sql/market_queries.sql) to analyze coverage by state, make frequencies, and Victorian model-year cohorts.
+
 ## Development status
 
-The original CSV was downloaded from Kaggle and processed locally. All reported market observations and model metrics above come from actual listings. The tests use fictional input to verify expected behavior, not to estimate market performance.
+The original CSV was downloaded from Kaggle and processed locally. All reported market observations and model metrics above come from actual listings. The unit tests use fictional input to verify expected behavior, not to estimate market performance. The dashboard smoke test also verifies startup, and the real-data workflow was tested locally using Victoria filtering, benchmark inputs and two-vehicle comparison.
 
 Built as a data science portfolio project with AI-assisted development.
