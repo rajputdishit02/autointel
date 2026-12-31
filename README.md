@@ -13,13 +13,14 @@ Buyers often compare cars by price alone. A fair comparison should account for b
 - [x] Project design and data source selection
 - [x] Validated ingestion, cleaning, and data quality reporting
 - [ ] Exploratory analysis of the actual dataset and Victorian coverage
-- [ ] Train and evaluate price models against a median baseline
+- [x] Implement and test price model selection, grouped evaluation and calibration
+- [ ] Train and evaluate on actual historical listings
 - [ ] Build an interactive Streamlit dashboard with uncertainty and comparable listings
 - [ ] Publish a reproducible portfolio demonstration
 
 ## Dataset
 
-The proposed development dataset is [Australian Vehicle Prices](https://www.kaggle.com/datasets/nelgiriyewithana/australian-vehicle-prices), published by Nidula ElgiriyeWithana in 2023. It contains historical Australian vehicle listings, including asking price, year, kilometres, brand, model, condition, and location. The dataset is not a live feed, and prices are not confirmed transaction prices. Download it from the original source, review its license and provenance, and keep raw data outside Git.
+The proposed development dataset is [Australian Vehicle Prices](https://www.kaggle.com/datasets/nelgiriyewithana/australian-vehicle-prices), published by Nidula ElgiriyeWithana in 2023. It contains historical Australian vehicle listings, including asking price, year, kilometres, brand, model, condition, and location. The dataset is not a live feed, and prices are not confirmed transaction prices. The dataset page lists its license as “Other (specified in description)” and explicitly mentions price-prediction and analysis use cases. Download it from the original source and keep raw data and model artifacts outside Git; the project does not redistribute the dataset.
 
 The eventual estimator will be explicitly labeled as a historical asking-price benchmark unless validated on more recent data. It is not a professional vehicle valuation.
 
@@ -52,19 +53,29 @@ autointel/
 ├── data/
 │   └── raw/           # Download CSV here; not committed
 ├── src/
-│   └── clean_data.py  # Reproducible preprocessing
+│   ├── clean_data.py  # Reproducible preprocessing
+│   └── model.py       # Train, calibrate and evaluate
 ├── tests/
-│   └── test_clean_data.py
+│   ├── test_clean_data.py
+│   └── test_model.py
 ├── requirements.txt
 └── README.md
 ```
 
-## Planned evaluation
+## Modeling and evaluation
 
-Compare a median-price baseline with a regularized linear model and tree-based regression. Use held-out examples, group potential duplicate listings before splitting, and report MAE in AUD, RMSE, R² and performance slices by price range and region. Use the observed sample coverage to determine whether a Melbourne-specific model is defensible.
+Run after the data-cleaning step:
+
+```bash
+python -m src.model
+```
+
+The model has a prespecified mainstream-car scope: 1990–2023 vehicles with up to 400,000 km and historical asking prices of AUD 1,000–200,000. We compare a median baseline, ridge regression and histogram gradient boosting. A group-aware split uses approximately 60% training, 20% calibration and 20% test data. Model selection uses three-fold grouped cross-validation on the training partition only; the test set remains out of selection. Approximate listing groups use make, model, model year and rounded mileage. VINs are unavailable, so remaining duplicates cannot be ruled out.
+
+We report MAE in AUD, RMSE, R², performance slices by price range and state, and observed coverage of 90% nominal split-conformal prediction intervals. The interval is calibrated on log-price residuals, so its width scales with the estimate. It is not a guarantee for an individual vehicle, a legal appraisal or a current market valuation. The local model artifact and processed dataset are intentionally ignored by Git.
 
 ## Development status
 
-This is the initial engineering milestone. The real CSV has not yet been processed; automated tests use small fictional rows solely to verify behavior. No market insights or model performance claims are made at this stage.
+The cleaning and modeling pipelines pass automated regression tests using fictional rows. The original CSV requires Kaggle access; real analysis and model metrics will follow when the file is available. No fictional results are represented as market performance.
 
 Built as a data science portfolio project with AI-assisted development.
