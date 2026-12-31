@@ -2,6 +2,8 @@
 
 **An Australian used-car pricing intelligence project**
 
+[**Launch the live interactive dashboard**](https://autointel-rajput.streamlit.app/) · Public demo, no CSV upload required.
+
 AutoIntel explores how vehicle attributes and location relate to used-car asking prices, and aims to help buyers and analysts benchmark an advertised vehicle against comparable historical listings.
 
 ## Business problem
@@ -37,7 +39,7 @@ Gradient boosting was selected through training-only grouped cross-validation. T
 - [x] Build and locally test an interactive Streamlit dashboard with uncertainty and comparable listings
 - [x] Publish a reproducible portfolio repository
 - [x] Build public no-upload demo using 360 fictional scenarios from the trained model
-- [ ] Deploy a publicly hosted demonstration
+- [x] Deploy and verify a publicly hosted demonstration
 
 ## Dataset
 
@@ -47,7 +49,7 @@ The estimator is explicitly labeled as a historical asking-price benchmark. It i
 
 ## Setup
 
-Python 3.11+ is recommended.
+Python 3.12 is recommended (the version used by the deployed dashboard).
 
 ```bash
 python -m venv .venv
@@ -125,7 +127,7 @@ The dashboard provides:
 
 **Full mode:** Upload the original Kaggle CSV and click **Train & evaluate uploaded dataset** for arbitrary supported vehicle inputs, detailed dataset filters and same-model comparisons, or create local artifacts with the CLI. No joblib upload is accepted. The local app validates the data hash and scikit-learn version before loading the trusted local model.
 
-To reproduce the public grid after training, run `python -m src.public_demo`. The dashboard is tested locally; public hosting is a separate deployment step.
+To reproduce the public grid after training, run `python -m src.public_demo`. The dashboard is deployed on [Streamlit Community Cloud](https://autointel-rajput.streamlit.app/), using the `main` branch and Python 3.12. The app's region filter, example vehicle selection and model evaluation were verified after deployment.
 
 ## SQL analysis
 
@@ -133,6 +135,6 @@ Running `python -m src.analyze` creates a local SQLite database at `artifacts/ve
 
 ## Development status
 
-The original CSV was downloaded from Kaggle and processed locally. All reported market observations and model metrics above come from actual listings. The unit tests use fictional input to verify expected behavior, not to estimate market performance. The dashboard smoke test also verifies startup, and the real-data workflow was tested locally using Victoria filtering, benchmark inputs and two-vehicle comparison.
+The original CSV was downloaded from Kaggle and processed locally. All reported market observations and model metrics above come from actual listings. The unit tests use fictional input to verify expected behavior, not to estimate market performance. The dashboard smoke test also verifies startup, and the real-data workflow was tested locally using Victoria filtering, benchmark inputs and two-vehicle comparison. All 16 automated tests and GitHub Actions passed before deployment.
 
 Built as a data science portfolio project with AI-assisted development.
