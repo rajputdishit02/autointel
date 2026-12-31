@@ -1,0 +1,38 @@
+{
+  "input_rows": 16734,
+  "removed_by_reason": {
+    "not_confirmed_used": 1740,
+    "invalid_asking_price": 10,
+    "invalid_vehicle_year": 0,
+    "invalid_kilometres": 9,
+    "missing_vehicle_identity": 0,
+    "duplicate_rows": 1
+  },
+  "output_rows": 14974,
+  "collection_year": 2023,
+  "state_filter": null,
+  "missing_by_column": {
+    "brand": 0,
+    "model": 0,
+    "year": 0,
+    "kilometres": 0,
+    "asking_price_aud": 0,
+    "condition": 0,
+    "transmission": 170,
+    "fuel_type": 410,
+    "location": 0,
+    "state": 0,
+    "vehicle_age_years": 0
+  },
+  "state_counts": {
+    "NSW": 5814,
+    "VIC": 3621,
+    "QLD": 2418,
+    "WA": 1757,
+    "SA": 739,
+    "ACT": 351,
+    "TAS": 198,
+    "NT": 76
+  },
+  "median_asking_price_aud": 27841.0
+}
