@@ -407,6 +407,7 @@ def recent_market_context(snapshot):
     frame = pd.DataFrame(snapshot["months"])
     fig = px.bar(frame, x="month", y="sales", text_auto=",.0f", color_discrete_sequence=[TEAL],
                  labels={"month":"Sales month", "sales":"Reported national sales"})
+    fig.update_xaxes(type="category", categoryorder="array", categoryarray=frame["month"].tolist(), tickmode="array", tickvals=frame["month"].tolist(), ticktext=pd.to_datetime(frame["month"]).dt.strftime("%b %Y").tolist())
     plot(fig,"recent_market_sales")
     st.caption(snapshot["notice"])
     st.markdown("**Sources: AADA and AutoGrab**")
